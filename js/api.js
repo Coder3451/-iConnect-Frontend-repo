@@ -1,11 +1,37 @@
 const API = '/api';
+const REQUEST_TIMEOUT_MS = 15_000;
+
+function timeoutSignal(ms) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  return {
+    signal: controller.signal,
+    dispose: () => clearTimeout(id),
+  };
+}
 
 async function request(path, options = {}) {
-  const res = await fetch(`${API}${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...options.headers },
-    ...options,
-  });
+  const timeout = timeoutSignal(REQUEST_TIMEOUT_MS);
+  let res;
+
+  try {
+    res = await fetch(`${API}${path}`, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...options.headers },
+      signal: timeout.signal,
+      ...options,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      const timeoutErr = new Error('Request timed out. Please try again.');
+      timeoutErr.status = 408;
+      timeoutErr.retryable = true;
+      throw timeoutErr;
+    }
+    throw err;
+  } finally {
+    timeout.dispose();
+  }
 
   let data = null;
   const text = await res.text();
@@ -18,8 +44,10 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
-    const err = new Error(data?.error || res.statusText || 'Request failed');
+    const msg = window.iConnectUtils?.formatApiErrorMessage(data, res.statusText) || 'Request failed';
+    const err = new Error(msg);
     err.status = res.status;
+    err.retryable = window.iConnectUtils?.isRetryableStatus(res.status) || false;
     throw err;
   }
 
