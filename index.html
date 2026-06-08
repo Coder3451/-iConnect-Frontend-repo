@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="iConnect — calm, clear writings. Short notes. No noise." />
+    <title>iConnect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Auth -->
+      <section id="view-auth" class="view hidden">
+        <div class="auth-shell">
+          <header class="brand">
+            <h1>iConnect</h1>
+            <p class="tagline">Write clearly. Stay calm. Connect simply.</p>
+          </header>
+
+          <div class="auth-card">
+            <div class="auth-tabs" role="tablist">
+              <button type="button" class="auth-tab active" data-tab="login">Sign in</button>
+              <button type="button" class="auth-tab" data-tab="register">Sign up</button>
+            </div>
+
+            <form id="form-login" class="auth-form" autocomplete="on">
+              <label>
+                <span>Email</span>
+                <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+              </label>
+              <label>
+                <span>Password</span>
+                <input type="password" name="password" required autocomplete="current-password" minlength="8" placeholder="••••••••" />
+              </label>
+              <p class="form-error hidden" id="login-error"></p>
+              <button type="submit" class="btn btn-primary">Sign in</button>
+            </form>
+
+            <form id="form-register" class="auth-form hidden" autocomplete="on">
+              <label>
+                <span>Name <em class="optional">(optional)</em></span>
+                <input type="text" name="name" autocomplete="name" placeholder="Your name" />
+              </label>
+              <label>
+                <span>Email</span>
+                <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+              </label>
+              <label>
+                <span>Password</span>
+                <input type="password" name="password" required autocomplete="new-password" minlength="8" placeholder="At least 8 characters" />
+              </label>
+              <p class="form-error hidden" id="register-error"></p>
+              <button type="submit" class="btn btn-primary">Create account</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view hidden">
+        <header class="topbar">
+          <div class="topbar-left">
+            <span class="logo-text">iConnect</span>
+          </div>
+          <div class="topbar-right">
+            <span class="user-email" id="user-email"></span>
+            <button type="button" class="btn btn-ghost" id="btn-logout">Sign out</button>
+          </div>
+        </header>
+
+        <main class="dashboard-main">
+          <div class="dashboard-header">
+            <div>
+              <h2>Your writings</h2>
+              <p class="subtitle">Short. Clear. Organized — like you meant it.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-new-writing">New writing</button>
+          </div>
+
+          <div id="writings-empty" class="empty-state hidden">
+            <p>Nothing here yet. Start with one calm page.</p>
+            <button type="button" class="btn btn-secondary" id="btn-empty-new">Create your first writing</button>
+          </div>
+
+          <ul id="writings-list" class="writings-list"></ul>
+        </main>
+      </section>
+
+      <!-- Editor -->
+      <section id="view-editor" class="view hidden">
+        <header class="editor-topbar">
+          <button type="button" class="btn btn-ghost" id="btn-back">&larr; Back</button>
+          <div class="editor-actions">
+            <span class="save-status" id="save-status">Saved</span>
+            <button type="button" class="btn btn-ghost danger" id="btn-delete">Delete</button>
+            <button type="button" class="btn btn-primary" id="btn-save">Save</button>
+          </div>
+        </header>
+
+        <main class="editor-main">
+          <div class="editor-meta">
+            <input
+              type="text"
+              id="editor-title"
+              class="editor-title"
+              placeholder="Untitled"
+              maxlength="200"
+            />
+          </div>
+          <div id="editorjs" class="editor-holder"></div>
+        </main>
+      </section>
+    </div>
+
+    <!-- Editor.js + tools -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@2.30.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/header@2.8.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/list@2.0.2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/paragraph@2.11.7"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/quote@2.7.2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2"></script>
+
+    <script src="/js/toggle-tool.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/editor-page.js"></script>
+    <script src="/js/app.js"></script>
+  </body>
+</html>
