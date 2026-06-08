@@ -39,6 +39,18 @@
     el.classList.remove('hidden');
   }
 
+  function setDashboardError(message = '') {
+    const el = document.getElementById('dashboard-error');
+    if (!el) return;
+    if (!message) {
+      el.classList.add('hidden');
+      el.textContent = '';
+      return;
+    }
+    el.textContent = message;
+    el.classList.remove('hidden');
+  }
+
   document.getElementById('form-login').addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
@@ -90,34 +102,40 @@
   });
 
   async function loadDashboard() {
-    const { writings } = await api.listWritings();
     const list = document.getElementById('writings-list');
     const empty = document.getElementById('writings-empty');
 
-    list.innerHTML = '';
+    try {
+      setDashboardError('');
+      const { writings } = await api.listWritings();
+      list.innerHTML = '';
 
-    if (!writings.length) {
-      empty.classList.remove('hidden');
-      return;
+      if (!writings.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+
+      writings.forEach((w) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'writing-card';
+        btn.innerHTML = `
+          <h3>${escapeHtml(w.title)}</h3>
+          <div class="writing-card-meta">
+            <span>Updated ${formatDate(w.updatedAt)}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => openEditor(w._id));
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    } catch (err) {
+      empty.classList.add('hidden');
+      setDashboardError(err.message || 'Failed to load writings. Please refresh and try again.');
     }
-
-    empty.classList.add('hidden');
-
-    writings.forEach((w) => {
-      const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'writing-card';
-      btn.innerHTML = `
-        <h3>${escapeHtml(w.title)}</h3>
-        <div class="writing-card-meta">
-          <span>Updated ${formatDate(w.updatedAt)}</span>
-        </div>
-      `;
-      btn.addEventListener('click', () => openEditor(w._id));
-      li.appendChild(btn);
-      list.appendChild(li);
-    });
   }
 
   function escapeHtml(str) {
